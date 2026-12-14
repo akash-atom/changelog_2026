@@ -33,20 +33,20 @@ function buildIndex(list, nav, tpl, shown) {
   for (var i = 0; i < items.length; i++) {
     var item = items[i];
     var title = item.querySelector(".cl26-card-title");
-    var month = title ? toMonth(title.textContent) : "";
-    var heads = item.querySelectorAll(".cl26-body h4");
-    if (!heads.length && title) heads = [title];
-    for (var j = 0; j < heads.length; j++) {
-      var h = heads[j];
-      if (!h.id) h.id = "cl26-update-" + ++idCount;
-      var link = tpl.cloneNode(true);
-      link.href = "#" + h.id;
-      link.querySelector("[data-cl26-index-month]").textContent = month === prevMonth ? "" : month;
-      link.querySelector("[data-cl26-index-text]").textContent = h.textContent;
-      prevMonth = month;
-      nav.appendChild(link);
-      targets.push({ head: h, link: link });
-    }
+    var card = item.querySelector("[data-cl26-nav]");
+    if (!title) continue;
+    var month = toMonth(title.textContent);
+    // One row per item, named by the CMS "Left nav title"; falls back to the first h4, then the heading.
+    var firstH4 = item.querySelector(".cl26-body h4");
+    var label = (card && card.getAttribute("data-cl26-nav").trim()) || (firstH4 ? firstH4.textContent : title.textContent);
+    if (!title.id) title.id = "cl26-update-" + ++idCount;
+    var link = tpl.cloneNode(true);
+    link.href = "#" + title.id;
+    link.querySelector("[data-cl26-index-month]").textContent = month === prevMonth ? "" : month;
+    link.querySelector("[data-cl26-index-text]").textContent = label;
+    prevMonth = month;
+    nav.appendChild(link);
+    targets.push({ head: title, link: link });
   }
   return targets;
 }
